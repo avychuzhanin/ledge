@@ -47,6 +47,18 @@ final class ShelfController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(appHidden),
             name: NSApplication.didHideNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(spaceChanged),
+            name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+    }
+
+    /// Перешёл на другой стол (или в программу на весь экран и обратно) —
+    /// открытая полка остаётся там, где была. Прячем: следующий вызов выведет
+    /// её уже на новом столе.
+    @objc private func spaceChanged() {
+        guard !state.moving else { return }
+        hide()
+        if panel.isVisible && !panel.isOnActiveSpace { panel.orderOut(nil) }
     }
 
     // MARK: сборка
@@ -54,8 +66,7 @@ final class ShelfController {
     private func configurePanel() {
         panel.isFloatingPanel = true
         panel.level = .popUpMenu
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary,
-                                    .stationary, .ignoresCycle]
+        panel.collectionBehavior = Spaces.behavior
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -123,7 +134,8 @@ final class ShelfController {
     /// Полка на экране по-настоящему: окно выведено и карточка проявлена.
     /// Одному `state.mode` не верим — он мог разойтись с тем, что на экране.
     private var reallyShown: Bool {
-        state.mode == .open && panel.isVisible && state.shown && !state.teasing
+        state.mode == .open && panel.isVisible && panel.isOnActiveSpace
+            && state.shown && !state.teasing
     }
 
     func open() {
@@ -138,7 +150,7 @@ final class ShelfController {
         holdUntil = nil
         state.mode = .open
         apply(rows: store.items.count)
-        panel.orderFrontRegardless()
+        panel.orderFrontHere()
         DispatchQueue.main.async { self.state.shown = true }
         startPolling()
         verifyShown()
@@ -149,13 +161,16 @@ final class ShelfController {
     private func verifyShown() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             guard let self, self.state.mode == .open, !self.state.teasing else { return }
-            guard !self.panel.isVisible || !self.state.shown else { return }
+            let here = self.panel.isOnActiveSpace
+            guard !self.panel.isVisible || !self.state.shown || !here else { return }
             log.error("""
                 полка не вывелась: visible=\(self.panel.isVisible) \
-                shown=\(self.state.shown) appHidden=\(NSApp.isHidden) — вывожу заново
+                shown=\(self.state.shown) onActiveSpace=\(here) \
+                appHidden=\(NSApp.isHidden) — вывожу заново
                 """)
             if NSApp.isHidden { NSApp.unhideWithoutActivation() }
-            self.panel.orderFrontRegardless()
+            self.panel.orderOut(nil)
+            self.panel.orderFrontHere()
             self.state.shown = true
         }
     }
@@ -187,7 +202,7 @@ final class ShelfController {
         state.teaseOffset = place.teaseOffset(rows: rows)
         state.teasing = true
         apply(rows: rows)
-        panel.orderFrontRegardless()
+        panel.orderFrontHere()
         holdUntil = Date().addingTimeInterval(1.6)
         DispatchQueue.main.async { self.state.shown = true }
         startPolling()

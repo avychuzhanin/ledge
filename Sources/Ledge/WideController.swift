@@ -36,6 +36,10 @@ final class WideController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(lostFocus),
             name: NSWindow.didResignKeyNotification, object: panel)
+        // Ушёл на другой стол — лента не должна остаться висеть на старом.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(spaceChanged),
+            name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
 
         // Колонка растёт по содержимому: вещей прибавилось — стало выше.
         // Поиск размер не трогает, иначе панель дёргалась бы на каждой букве.
@@ -57,8 +61,7 @@ final class WideController {
     private func configure() {
         panel.isFloatingPanel = true
         panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary,
-                                    .stationary, .ignoresCycle]
+        panel.collectionBehavior = Spaces.behavior
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -103,7 +106,7 @@ final class WideController {
         if let id = state.cursor { state.picked = [id] }
 
         NSApp.activate(ignoringOtherApps: true)
-        panel.makeKeyAndOrderFront(nil)
+        panel.orderFrontHere(makeKey: true)
         panel.makeFirstResponder(hosting)
         DispatchQueue.main.async { self.state.shown = true }
         watchKeys()
@@ -120,7 +123,15 @@ final class WideController {
             guard let self, !self.state.shown else { return }
             self.panel.orderOut(nil)
         }
-        backTo?.activate()
+        // Ушли на другой стол — фокус прежней программе не возвращаем:
+        // её активация утащила бы обратно на тот стол.
+        if panel.isOnActiveSpace { backTo?.activate() }
+    }
+
+    @objc private func spaceChanged() {
+        guard panel.isVisible, !panel.isOnActiveSpace else { return }
+        state.renaming = nil
+        hide()
     }
 
     @objc private func lostFocus() {

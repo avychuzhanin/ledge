@@ -14,8 +14,7 @@ final class PeekPanel {
                         backing: .buffered, defer: false)
         panel.isFloatingPanel = true
         panel.level = .popUpMenu
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary,
-                                    .stationary, .ignoresCycle]
+        panel.collectionBehavior = Spaces.behavior
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -52,7 +51,7 @@ final class PeekPanel {
         y = min(max(y, vf.minY - M.gutter), vf.maxY - h + M.gutter)
 
         panel.setFrame(NSRect(x: x, y: y, width: w, height: h), display: true)
-        panel.orderFrontRegardless()
+        panel.orderFrontHere()
     }
 
     func hide() {
