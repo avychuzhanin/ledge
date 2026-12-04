@@ -1,6 +1,10 @@
 import AppKit
 import Combine
+import os
 import SwiftUI
+
+/// Что делает полка — в системный лог: `log stream --predicate 'subsystem == "dev.openweight.ledge"'`.
+private let log = Logger(subsystem: "dev.openweight.ledge", category: "shelf")
 
 /// Окно-полка: где стоит, когда выезжает, когда прячется.
 final class ShelfController {
@@ -40,6 +44,9 @@ final class ShelfController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appHidden),
+            name: NSApplication.didHideNotification, object: nil)
     }
 
     // MARK: сборка
@@ -90,8 +97,9 @@ final class ShelfController {
     func pointerMoved(_ p: CGPoint) {
         let rows = store.items.count
         if place.hotContains(p, rows: rows) {
-            // из «краешка» тоже разворачиваемся целиком
-            if state.mode == .hidden || state.teasing { open() }
+            // из «краешка» тоже разворачиваемся целиком; и если полка только
+            // думает, что открыта, а на экране её нет, — тоже
+            if !reallyShown { open() }
             return
         }
         guard state.mode == .hidden else { return }
@@ -112,7 +120,20 @@ final class ShelfController {
         }
     }
 
+    /// Полка на экране по-настоящему: окно выведено и карточка проявлена.
+    /// Одному `state.mode` не верим — он мог разойтись с тем, что на экране.
+    private var reallyShown: Bool {
+        state.mode == .open && panel.isVisible && state.shown && !state.teasing
+    }
+
     func open() {
+        if NSApp.isHidden {
+            log.notice("open: Ledge скрыт системой, возвращаю")
+            NSApp.unhideWithoutActivation()
+        }
+        if state.mode == .open && !panel.isVisible {
+            log.notice("open: рассинхрон — полка считала себя открытой, а окна на экране нет")
+        }
         state.teasing = false
         holdUntil = nil
         state.mode = .open
@@ -120,6 +141,40 @@ final class ShelfController {
         panel.orderFrontRegardless()
         DispatchQueue.main.async { self.state.shown = true }
         startPolling()
+        verifyShown()
+    }
+
+    /// Страховка: через мгновение проверяем, что полка правда на экране.
+    /// Не вывелась — выводим ещё раз и пишем в лог, в каком всё было виде.
+    private func verifyShown() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self, self.state.mode == .open, !self.state.teasing else { return }
+            guard !self.panel.isVisible || !self.state.shown else { return }
+            log.error("""
+                полка не вывелась: visible=\(self.panel.isVisible) \
+                shown=\(self.state.shown) appHidden=\(NSApp.isHidden) — вывожу заново
+                """)
+            if NSApp.isHidden { NSApp.unhideWithoutActivation() }
+            self.panel.orderFrontRegardless()
+            self.state.shown = true
+        }
+    }
+
+    /// «Скрыть остальные» (⌥⌘H) в любой программе прячет и Ledge. Пока
+    /// приложение скрыто, окно полки не выводится вообще — ни по касанию грани,
+    /// ни из меню. Полке прятаться незачем: сразу возвращаемся и приводим
+    /// состояние к тому, что на экране, — то есть к спрятанной полке.
+    @objc private func appHidden() {
+        log.notice("macOS скрыла Ledge — возвращаю без активации")
+        NSApp.unhideWithoutActivation()
+        poll?.invalidate(); poll = nil
+        outsideSince = nil
+        holdUntil = nil
+        peek.hide()
+        state.teasing = false
+        state.shown = false
+        state.mode = .hidden
+        panel.orderOut(nil)
     }
 
     /// Показать только краешек полки на её грани и качнуть им.
@@ -163,7 +218,14 @@ final class ShelfController {
         }
     }
 
-    func toggle() { state.mode == .open ? hide() : open() }
+    /// Пункт «Показать полку». Курсор в этот момент в строке меню, далеко от
+    /// полки, — без придержки она пряталась через четверть секунды, не успев
+    /// выехать. Держим, пока до неё не доберутся (или пару секунд).
+    func toggle() {
+        if reallyShown { hide(); return }
+        open()
+        holdUntil = Date().addingTimeInterval(4)
+    }
 
     /// Карандаш: прячем полку и открываем разметку — дальше работа там.
     private func edit(_ item: ShelfItem) {
@@ -243,8 +305,12 @@ final class ShelfController {
 
     private func tick() {
         guard state.mode == .open else { return }
+        let inside = pointerInside()
+        // Добрались курсором до полки — придержка больше не нужна:
+        // увёл курсор, и полка спряталась, как обычно.
+        if inside && !state.teasing { holdUntil = nil }
         if let hold = holdUntil, Date() < hold { outsideSince = nil; return }
-        if pointerInside() || state.armed || state.targeted || state.moving {
+        if inside || state.armed || state.targeted || state.moving {
             outsideSince = nil
             return
         }

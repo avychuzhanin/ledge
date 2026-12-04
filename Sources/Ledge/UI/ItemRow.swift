@@ -12,9 +12,9 @@ struct ItemRow: View {
     let onPeek: () -> Void
     let onEdit: () -> Void
 
-    @State private var thumb: NSImage?
-    @State private var hotDrag = false
-    @State private var hotPlain = false
+    @PlainState private var thumb: NSImage?
+    @PlainState private var hotDrag = false
+    @PlainState private var hotPlain = false
 
     private var hot: Bool { live && hovered }
 

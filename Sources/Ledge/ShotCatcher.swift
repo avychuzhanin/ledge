@@ -20,6 +20,7 @@ final class ShotCatcher {
     private var pending: [String: Int64] = [:]
     private var settle: Timer?
     private var guardTimer: Timer?
+    private var strays: [StrayShots] = []
 
     var onCatch: () -> Void = {}
 
@@ -65,12 +66,14 @@ final class ShotCatcher {
         hideThumbnail()
         known = Set(listing())
         watch()
+        watchStrays()
         startGuard()
     }
 
     private func disable() {
         guardTimer?.invalidate(); guardTimer = nil
         stopWatching()
+        stopStrays()
         let previous = UserDefaults.standard.string(forKey: Self.savedKey) ?? ""
         setLocation(previous.isEmpty ? nil : previous)
         restoreThumbnail()
@@ -208,7 +211,40 @@ final class ShotCatcher {
         guardTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
             guard let self, self.isOn else { return }
             if !self.folderAlive() || !self.locationIsOurs { self.repair() }
+            // Доступ к рабочему столу могли дать позже — тогда подключаемся.
+            if self.strays.count < self.strayDirs().count { self.watchStrays() }
         }
+    }
+
+    // MARK: снимки мимо настройки
+
+    /// Куда снимки по клавишам падают мимо настройки: рабочий стол (так у
+    /// macOS по умолчанию) и папка, что стояла в настройке до полки.
+    private func strayDirs() -> [URL] {
+        var dirs = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)
+        let prev = UserDefaults.standard.string(forKey: Self.savedKey) ?? ""
+        if !prev.isEmpty {
+            dirs.append(URL(fileURLWithPath: (prev as NSString).expandingTildeInPath,
+                            isDirectory: true))
+        }
+        let ours = Self.folder.standardizedFileURL.path
+        var seen = Set<String>()
+        return dirs.filter {
+            let p = $0.standardizedFileURL.path
+            return p != ours && seen.insert(p).inserted
+        }
+    }
+
+    private func watchStrays() {
+        stopStrays()
+        strays = strayDirs().compactMap {
+            StrayShots(dir: $0, target: Self.folder, extensions: Self.extensions)
+        }
+    }
+
+    private func stopStrays() {
+        strays.forEach { $0.stop() }
+        strays.removeAll()
     }
 
     private func stopWatching() {

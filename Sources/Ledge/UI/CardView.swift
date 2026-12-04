@@ -13,8 +13,8 @@ struct CardView: View {
     let onOpen: () -> Void
     let onDragOut: (NSDragOperation) -> Void
 
-    @State private var shot: NSImage?
-    @State private var hot = false
+    @PlainState private var shot: NSImage?
+    @PlainState private var hot = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: W.cardRadius, style: .continuous)

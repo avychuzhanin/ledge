@@ -11,10 +11,10 @@ struct ShelfView: View {
     var onExpand: () -> Void
     var move: MoveActions
 
-    @State private var hoverRow: ShelfItem.ID?
-    @State private var headerHot = false
-    @State private var grabHot = false
-    @State private var shakeOff: CGSize = .zero
+    @PlainState private var hoverRow: ShelfItem.ID?
+    @PlainState private var headerHot = false
+    @PlainState private var grabHot = false
+    @PlainState private var shakeOff: CGSize = .zero
 
     private var rows: Int { store.items.count }
     private var cardH: CGFloat { M.cardHeight(rows: rows) }
