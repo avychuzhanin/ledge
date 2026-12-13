@@ -59,7 +59,7 @@ struct ShelfItem: Identifiable, Codable, Equatable {
         url = try? c.decode(URL.self, forKey: .url)
         text = try? c.decode(String.self, forKey: .text)
         name = (try? c.decode(String.self, forKey: .name))
-            ?? url?.lastPathComponent ?? "Текст"
+            ?? url?.lastPathComponent ?? L("Text", "Текст")
         owned = (try? c.decode(Bool.self, forKey: .owned)) ?? false
         addedAt = (try? c.decode(Date.self, forKey: .addedAt)) ?? Date()
         source = (try? c.decode(ShelfSource.self, forKey: .source)) ?? .drop
@@ -102,7 +102,7 @@ struct ShelfItem: Identifiable, Codable, Equatable {
     private static func title(for text: String) -> String {
         let line = text.split(whereSeparator: \.isNewline)
             .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            .map { $0.trimmingCharacters(in: .whitespaces) } ?? "Текст"
+            .map { $0.trimmingCharacters(in: .whitespaces) } ?? L("Text", "Текст")
         return line.count > 44 ? String(line.prefix(44)) + "…" : line
     }
 
@@ -131,21 +131,21 @@ struct ShelfItem: Identifiable, Codable, Equatable {
     var subtitle: String {
         if let text {
             let n = text.count
-            return "текст · \(n) \(Plural.ru(n, "знак", "знака", "знаков"))"
+            return L("text", "текст") + " · " + plural(n, en: ("char", "chars"), ru: ("знак", "знака", "знаков"))
         }
         if isFolder, let url {
             let n = (try? FileManager.default.contentsOfDirectory(atPath: url.path).count) ?? 0
-            return n == 0 ? "папка · пусто" : "папка · \(n)"
+            return n == 0 ? L("folder · empty", "папка · пусто") : L("folder", "папка") + " · \(n)"
         }
         return Bytes.str(byteSize)
     }
 
     var kindLabel: String {
-        if isText { return "текст" }
+        if isText { return L("text", "текст") }
         guard let url else { return "" }
-        if isLink { return "ссылка" }
+        if isLink { return L("link", "ссылка") }
         if let t = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType {
-            if t.conforms(to: .folder) { return "папка" }
+            if t.conforms(to: .folder) { return L("folder", "папка") }
             return t.localizedDescription ?? url.pathExtension.uppercased()
         }
         return url.pathExtension.uppercased()
@@ -156,7 +156,7 @@ struct ShelfItem: Identifiable, Codable, Equatable {
     var measure: String {
         if let text {
             let n = text.count
-            return "\(n) \(Plural.ru(n, "знак", "знака", "знаков"))"
+            return plural(n, en: ("char", "chars"), ru: ("знак", "знака", "знаков"))
         }
         if isImage, let url, let size = Self.pixelSize(url) {
             return "\(Int(size.width)) × \(Int(size.height))"
@@ -177,17 +177,21 @@ struct ShelfItem: Identifiable, Codable, Equatable {
     /// Когда попало на полку — коротко и по-человечески.
     var whenLabel: String {
         let s = Int(Date().timeIntervalSince(addedAt))
-        if s < 60 { return "только что" }
+        if s < 60 { return L("just now", "только что") }
         let m = s / 60
-        if m < 60 { return "\(m) \(Plural.ru(m, "минуту", "минуты", "минут") ) назад" }
+        if m < 60 { return ago(plural(m, en: ("minute", "minutes"), ru: ("минуту", "минуты", "минут"))) }
         let h = m / 60
-        if h < 24 { return "\(h) \(Plural.ru(h, "час", "часа", "часов")) назад" }
+        if h < 24 { return ago(plural(h, en: ("hour", "hours"), ru: ("час", "часа", "часов"))) }
         let d = h / 24
-        if d < 7 { return "\(d) \(Plural.ru(d, "день", "дня", "дней")) назад" }
+        if d < 7 { return ago(plural(d, en: ("day", "days"), ru: ("день", "дня", "дней"))) }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "ru_RU")
-        f.dateFormat = "d MMMM"
+        f.locale = Lang.current.locale
+        f.dateFormat = Lang.current == .ru ? "d MMMM" : "MMMM d"
         return f.string(from: addedAt)
+    }
+
+    private func ago(_ span: String) -> String {
+        L("\(span) ago", "\(span) назад")
     }
 
     /// По чему ищем: имя, содержимое, вид, программа-источник.

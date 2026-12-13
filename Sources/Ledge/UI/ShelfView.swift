@@ -95,13 +95,13 @@ struct ShelfView: View {
                 MoveHandle(onBegin: move.begin, onMove: move.moved,
                            onEnd: move.end, onHover: { grabHot = $0 })
             }
-            .help("Потяни — переставишь полку куда угодно")
+            .help(L("Drag to move the shelf anywhere", "Потяни — переставишь полку куда угодно"))
     }
 
     /// Заголовок заодно ручка: потянул — уехали все файлы разом.
     private var header: some View {
         HStack(spacing: 7) {
-            Text("Полка")
+            Text(L("Shelf", "Полка"))
                 .font(.system(size: 13, weight: .semibold))
             if !store.items.isEmpty {
                 Text("\(store.items.count)")
@@ -122,14 +122,14 @@ struct ShelfView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Разложить лентой — вся история, поиск и стопки (⌘⇧V)")
+                .help(L("Expand into a strip — full history, search and stacks (⌘⇧V)", "Разложить лентой — вся история, поиск и стопки (⌘⇧V)"))
             }
             if !store.items.isEmpty {
-                Button("Очистить", action: onClear)
+                Button(L("Clear", "Очистить"), action: onClear)
                     .buttonStyle(.plain)
                     .font(.system(size: 12))
                     .foregroundStyle(Color.accentColor)
-                    .help("Убрать всё с полки")
+                    .help(L("Remove everything from the shelf", "Убрать всё с полки"))
             }
         }
         .padding(.horizontal, M.pad)
@@ -146,7 +146,7 @@ struct ShelfView: View {
                         onSuccess: onDragAllOut,
                         onHover: { headerHot = $0 })
                     .frame(width: M.cardW - (Wide.isOn ? 118 : 92), height: M.headerH)
-                    .help("Потяни заголовок — заберёшь всё разом")
+                    .help(L("Drag the title to take everything at once", "Потяни заголовок — заберёшь всё разом"))
             }
         }
     }
@@ -188,7 +188,7 @@ struct ShelfView: View {
             Image(systemName: state.targeted ? "tray.and.arrow.down.fill" : "tray")
                 .font(.system(size: 25, weight: .light))
                 .foregroundStyle(state.targeted ? Color.accentColor : .secondary)
-            Text(state.targeted ? "Отпускай" : "Перетащи файлы сюда")
+            Text(state.targeted ? L("Drop it", "Отпускай") : L("Drag files here", "Перетащи файлы сюда"))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
         }

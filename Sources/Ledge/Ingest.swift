@@ -35,7 +35,7 @@ enum Ingest {
         }
 
         if let svg = pb.data(forType: svgType),
-           let file = write(svg, name: "Вектор \(stamp())", ext: "svg", store: store) {
+           let file = write(svg, name: L("Vector", "Вектор") + " \(stamp())", ext: "svg", store: store) {
             return [ShelfItem(url: file, owned: true, source: source)]
         }
 
@@ -57,7 +57,7 @@ enum Ingest {
             let isSVG = head.hasPrefix("<svg")
                 || (head.hasPrefix("<?xml") && head.contains("<svg"))
             if isSVG, let data = text.data(using: .utf8),
-               let file = write(data, name: "Вектор \(stamp())", ext: "svg", store: store) {
+               let file = write(data, name: L("Vector", "Вектор") + " \(stamp())", ext: "svg", store: store) {
                 return [ShelfItem(url: file, owned: true, source: source)]
             }
             return [ShelfItem(text: text, source: source)]
@@ -80,7 +80,7 @@ enum Ingest {
         guard let tiff = image.tiffRepresentation,
               let source = NSBitmapImageRep(data: tiff),
               let png = eightBitPNG(from: source) else { return nil }
-        return write(png, name: "Картинка \(stamp())", ext: "png", store: store)
+        return write(png, name: L("Image", "Картинка") + " \(stamp())", ext: "png", store: store)
     }
 
     private static func eightBitPNG(from source: NSBitmapImageRep) -> Data? {
@@ -110,7 +110,7 @@ enum Ingest {
         guard let data = try? PropertyListSerialization.data(fromPropertyList: plist,
                                                             format: .xml, options: 0)
         else { return nil }
-        return write(data, name: link.host ?? "Ссылка", ext: "webloc", store: store)
+        return write(data, name: link.host ?? L("Link", "Ссылка"), ext: "webloc", store: store)
     }
 
     private static func stamp() -> String {

@@ -49,13 +49,13 @@ struct MarkupBar: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Толщина линии")
+                .help(L("Line width", "Толщина линии"))
             }
             divider
-            button("arrow.uturn.backward", active: false, help: "Отменить ⌘Z",
+            button("arrow.uturn.backward", active: false, help: L("Undo ⌘Z", "Отменить ⌘Z"),
                    enabled: model.canUndo) { model.undo() }
-            button("doc.on.doc", active: false, help: "Скопировать ⌘C", action: onCopy)
-            button("checkmark", active: false, help: "Сохранить ⌘S", action: onSave)
+            button("doc.on.doc", active: false, help: L("Copy ⌘C", "Скопировать ⌘C"), action: onCopy)
+            button("checkmark", active: false, help: L("Save ⌘S", "Сохранить ⌘S"), action: onSave)
 
             if !model.note.isEmpty {
                 Text(model.note)

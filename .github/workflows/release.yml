@@ -1,0 +1,43 @@
+# Every push to main → build Ledge.app → GitHub release build-N.
+# Every few hours the app checks the latest release and, if it's newer,
+# lights a green dot in the menu bar.
+# Каждый пуш в main → сборка Ledge.app → релиз build-N на GitHub.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build
+        run: |
+          echo "BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          UNIVERSAL=1 ./build.sh
+
+      - name: Pack
+        run: ditto -c -k --keepParent Ledge.app Ledge.zip
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$BUILD" Ledge.zip \
+            --target "$GITHUB_SHA" \
+            --title "Ledge 1.0.$BUILD" \
+            --notes "$(git log -1 --format=%B)" \
+            --latest

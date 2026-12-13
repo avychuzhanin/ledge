@@ -153,7 +153,7 @@ final class ShelfStore: ObservableObject {
         ensureRoot()
         var base = name.replacingOccurrences(of: "/", with: "-")
         if base.count > 48 { base = String(base.prefix(48)) }
-        if base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { base = "Без имени" }
+        if base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { base = L("Untitled", "Без имени") }
         var candidate = blobs.appendingPathComponent("\(base).\(ext)")
         var n = 2
         while FileManager.default.fileExists(atPath: candidate.path) {

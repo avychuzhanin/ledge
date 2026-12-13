@@ -24,8 +24,12 @@ enum Spine {
         all[((i % all.count) + all.count) % all.count]
     }
 
-    static let names = ["красный", "оранжевый", "жёлтый", "зелёный",
-                        "бирюзовый", "синий", "фиолетовый", "розовый"]
+    static var names: [String] {
+        Lang.current == .ru
+            ? ["красный", "оранжевый", "жёлтый", "зелёный",
+               "бирюзовый", "синий", "фиолетовый", "розовый"]
+            : ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
+    }
 }
 
 final class BoardStore: ObservableObject {
@@ -46,7 +50,7 @@ final class BoardStore: ObservableObject {
 
     @discardableResult
     func add(name: String? = nil) -> Board {
-        let title = name ?? "Стопка \(boards.count + 1)"
+        let title = name ?? L("Stack \(boards.count + 1)", "Стопка \(boards.count + 1)")
         let board = Board(name: title, tint: boards.count % Spine.all.count)
         boards.append(board)
         save()

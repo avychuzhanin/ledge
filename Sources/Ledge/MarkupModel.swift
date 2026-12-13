@@ -83,7 +83,7 @@ final class MarkupModel: ObservableObject {
         let image = NSImage(cgImage: cg, size: size)
         pb.writeObjects([image])
         pb.setData(data, forType: .png)
-        note = "Скопировано"
+        note = L("Copied", "Скопировано")
         return true
     }
 
@@ -93,7 +93,7 @@ final class MarkupModel: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             Thumbs.shared.forget(url)
-            note = "Сохранено"
+            note = L("Saved", "Сохранено")
             return true
         } catch { return false }
     }

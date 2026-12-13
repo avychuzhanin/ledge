@@ -50,7 +50,7 @@ struct ItemRow: View {
                     }
                     .buttonStyle(.plain)
                     .opacity(hot ? 1 : 0)
-                    .help("Разметить: стрелки, рамки, замазка")
+                    .help(L("Mark up: arrows, boxes, blur", "Разметить: стрелки, рамки, замазка"))
                 }
                 Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
@@ -61,7 +61,7 @@ struct ItemRow: View {
                 }
                 .buttonStyle(.plain)
                 .opacity(hot ? 1 : 0)
-                .help("Убрать с полки")
+                .help(L("Remove from shelf", "Убрать с полки"))
             }
             .padding(.horizontal, M.pad)
 

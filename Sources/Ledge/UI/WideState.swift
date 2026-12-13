@@ -8,11 +8,11 @@ enum KindFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all:   return "Всё подряд"
-        case .text:  return "Текст"
-        case .image: return "Картинки"
-        case .link:  return "Ссылки"
-        case .file:  return "Файлы"
+        case .all:   return L("Everything", "Всё подряд")
+        case .text:  return L("Text", "Текст")
+        case .image: return L("Images", "Картинки")
+        case .link:  return L("Links", "Ссылки")
+        case .file:  return L("Files", "Файлы")
         }
     }
 

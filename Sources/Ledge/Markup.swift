@@ -16,10 +16,10 @@ enum MarkTool: String, CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
-        case .arrow: return "Стрелка"
-        case .box:   return "Рамка"
-        case .pen:   return "Карандаш"
-        case .blur:  return "Замазать"
+        case .arrow: return L("Arrow", "Стрелка")
+        case .box:   return L("Box", "Рамка")
+        case .pen:   return L("Pen", "Карандаш")
+        case .blur:  return L("Blur", "Замазать")
         }
     }
 }

@@ -62,7 +62,7 @@ struct CardView: View {
     private var title: String {
         guard item.isText else { return item.name }
         if let id = item.appID, let app = Apps.name(id) { return app }
-        return item.source == .shot ? "Снимок" : "Текст"
+        return item.source == .shot ? L("Screenshot", "Снимок") : L("Text", "Текст")
     }
 
     private var head: some View {
@@ -89,7 +89,7 @@ struct CardView: View {
             Image(systemName: "camera")
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
-                .help("Снимок экрана")
+                .help(L("Screenshot", "Снимок экрана"))
         }
     }
 

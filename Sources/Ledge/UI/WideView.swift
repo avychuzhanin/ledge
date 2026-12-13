@@ -100,7 +100,7 @@ struct WideView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
-            TextField("Найти", text: $state.query)
+            TextField(L("Search", "Найти"), text: $state.query)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
                 .focused($searching)
@@ -112,7 +112,7 @@ struct WideView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .help("Очистить поиск")
+                .help(L("Clear search", "Очистить поиск"))
             }
         }
         .padding(.horizontal, 9)
@@ -125,7 +125,7 @@ struct WideView: View {
     private var spines: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                chip(title: "Вся полка", tint: nil, count: store.items.count,
+                chip(title: L("Whole shelf", "Вся полка"), tint: nil, count: store.items.count,
                      active: state.board == nil, board: nil)
                 ForEach(boards.boards) { board in
                     if state.renaming == board.id {
@@ -171,12 +171,13 @@ struct WideView: View {
                      onDrop: { act.accept($0, board) },
                      onClick: { state.board = board; state.cursor = nil; state.picked = [] })
         }
-        .help(board == nil ? "Всё, что лежит на полке"
-                           : "Стопка «\(title)» — брось сюда вещь, и она останется здесь")
+        .help(board == nil ? L("Everything on the shelf", "Всё, что лежит на полке")
+                           : L("Stack “\(title)” — drop something here and it stays",
+                               "Стопка «\(title)» — брось сюда вещь, и она останется здесь"))
     }
 
     private func rename(_ board: Board) -> some View {
-        TextField("Имя стопки", text: Binding(
+        TextField(L("Stack name", "Имя стопки"), text: Binding(
             get: { boards.board(board.id)?.name ?? "" },
             set: { boards.rename(board.id, to: $0) }))
             .textFieldStyle(.plain)
@@ -199,12 +200,12 @@ struct WideView: View {
                 .background(Ink.rowOn, in: Circle())
         }
         .buttonStyle(.plain)
-        .help("Новая стопка — ⌘⇧N")
+        .help(L("New stack — ⌘⇧N", "Новая стопка — ⌘⇧N"))
     }
 
     private var more: some View {
         Menu {
-            Picker("Показывать", selection: $state.filter) {
+            Picker(L("Show", "Показывать"), selection: $state.filter) {
                 ForEach(KindFilter.allCases) { f in
                     Label(f.title, systemImage: f.glyph).tag(f)
                 }
@@ -213,13 +214,13 @@ struct WideView: View {
 
             if let id = state.board, let board = boards.board(id) {
                 Divider()
-                Button("Переименовать «\(board.name)»") { state.renaming = id }
-                Menu("Цвет корешка") {
+                Button(L("Rename “\(board.name)”", "Переименовать «\(board.name)»")) { state.renaming = id }
+                Menu(L("Spine color", "Цвет корешка")) {
                     ForEach(Array(Spine.names.enumerated()), id: \.offset) { i, name in
                         Button(name) { boards.recolor(id, tint: i) }
                     }
                 }
-                Button("Убрать стопку") {
+                Button(L("Delete stack", "Убрать стопку")) {
                     store.forgetBoard(id)
                     boards.remove(id)
                     state.board = nil
@@ -228,23 +229,23 @@ struct WideView: View {
 
             if !state.picked.isEmpty {
                 Divider()
-                Menu("Положить в стопку") {
+                Menu(L("Add to stack", "Положить в стопку")) {
                     ForEach(boards.boards) { board in
                         Button(board.name) { store.setBoard(state.picked, to: board.id) }
                     }
-                    Button("Новая стопка…") {
+                    Button(L("New stack…", "Новая стопка…")) {
                         let board = boards.add()
                         store.setBoard(state.picked, to: board.id)
                         state.renaming = board.id
                     }
                     Divider()
-                    Button("Вынуть из стопки") { store.setBoard(state.picked, to: nil) }
+                    Button(L("Take out of stack", "Вынуть из стопки")) { store.setBoard(state.picked, to: nil) }
                 }
             }
 
             Divider()
-            Button("Клавиши") { state.keys.toggle() }
-            Button("Очистить историю буфера") { store.removeHistory() }
+            Button(L("Shortcuts", "Клавиши")) { state.keys.toggle() }
+            Button(L("Clear clipboard history", "Очистить историю буфера")) { store.removeHistory() }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 12, weight: .semibold))
@@ -254,7 +255,7 @@ struct WideView: View {
         .menuIndicator(.hidden)
         .frame(width: 26, height: 26)
         .background(Ink.rowOn, in: Circle())
-        .help("Стопки, фильтр, клавиши")
+        .help(L("Stacks, filter, shortcuts", "Стопки, фильтр, клавиши"))
     }
 
     private var collapse: some View {
@@ -265,7 +266,7 @@ struct WideView: View {
                 .background(Ink.rowOn, in: Circle())
         }
         .buttonStyle(.plain)
-        .help("Свернуть обратно в полку — Esc")
+        .help(L("Collapse back to the shelf — Esc", "Свернуть обратно в полку — Esc"))
     }
 
     // MARK: лента
@@ -346,28 +347,28 @@ struct WideView: View {
     }
 
     @ViewBuilder private func menu(for item: ShelfItem) -> some View {
-        Button("Вставить") { act.paste([item], false) }
-        Button("Вставить простым текстом") { act.paste([item], true) }
-        Button("Скопировать") { act.copy([item], false) }
+        Button(L("Paste", "Вставить")) { act.paste([item], false) }
+        Button(L("Paste as plain text", "Вставить простым текстом")) { act.paste([item], true) }
+        Button(L("Copy", "Скопировать")) { act.copy([item], false) }
         Divider()
-        if item.url != nil { Button("Открыть") { act.open(item) } }
-        if item.isImage { Button("Разметить") { act.edit(item) } }
-        Menu("Положить в стопку") {
+        if item.url != nil { Button(L("Open", "Открыть")) { act.open(item) } }
+        if item.isImage { Button(L("Mark up", "Разметить")) { act.edit(item) } }
+        Menu(L("Add to stack", "Положить в стопку")) {
             ForEach(boards.boards) { board in
                 Button(board.name) { store.setBoard([item.id], to: board.id) }
             }
-            Button("Новая стопка…") {
+            Button(L("New stack…", "Новая стопка…")) {
                 let board = boards.add()
                 store.setBoard([item.id], to: board.id)
                 state.renaming = board.id
             }
             if item.board != nil {
                 Divider()
-                Button("Вынуть из стопки") { store.setBoard([item.id], to: nil) }
+                Button(L("Take out of stack", "Вынуть из стопки")) { store.setBoard([item.id], to: nil) }
             }
         }
         Divider()
-        Button("Убрать с полки") { act.remove([item.id]) }
+        Button(L("Remove from shelf", "Убрать с полки")) { act.remove([item.id]) }
     }
 
     private var empty: some View {
@@ -384,9 +385,9 @@ struct WideView: View {
     }
 
     private var emptyLine: String {
-        if !state.query.isEmpty { return "По «\(state.query)» ничего нет" }
-        if state.board != nil { return "Стопка пустая — брось сюда вещь с полки" }
-        return "Пока пусто. Копируй, снимай экран, таскай файлы — всё окажется здесь"
+        if !state.query.isEmpty { return L("Nothing found for “\(state.query)”", "По «\(state.query)» ничего нет") }
+        if state.board != nil { return L("Stack is empty — drop something here from the shelf", "Стопка пустая — брось сюда вещь с полки") }
+        return L("Empty for now. Copy, take screenshots, drag files — it all ends up here", "Пока пусто. Копируй, снимай экран, таскай файлы — всё окажется здесь")
     }
 
     // MARK: слои поверх
@@ -451,22 +452,22 @@ private struct PeekBox: View {
 /// Шпаргалка по клавишам — чтобы не держать их в голове.
 private struct KeysBox: View {
     private let rows: [(String, String)] = [
-        ("⌘⇧V", "открыть и закрыть ленту"),
-        ("← → ↑ ↓", "ходить по карточкам"),
-        ("⇧ + стрелки", "взять несколько подряд"),
-        ("⌘-клик", "добавить к выбранным"),
-        ("↩", "вставить туда, где работал"),
-        ("⇧↩", "вставить простым текстом"),
-        ("⌘1 … ⌘9", "вставить карточку по номеру"),
-        ("⌘C", "скопировать"),
-        ("Пробел", "раскрыть превью"),
-        ("⌘O", "открыть файл или ссылку"),
-        ("⌘E", "разметить картинку"),
-        ("⌫", "убрать с полки"),
-        ("⌘F", "искать"),
-        ("⌘← ⌘→", "между стопками"),
-        ("⌘⇧N", "новая стопка"),
-        ("Esc", "закрыть")
+        ("⌘⇧V", L("open and close the strip", "открыть и закрыть ленту")),
+        ("← → ↑ ↓", L("move between cards", "ходить по карточкам")),
+        (L("⇧ + arrows", "⇧ + стрелки"), L("select a range", "взять несколько подряд")),
+        (L("⌘-click", "⌘-клик"), L("add to selection", "добавить к выбранным")),
+        ("↩", L("paste where you were working", "вставить туда, где работал")),
+        ("⇧↩", L("paste as plain text", "вставить простым текстом")),
+        ("⌘1 … ⌘9", L("paste card by number", "вставить карточку по номеру")),
+        ("⌘C", L("copy", "скопировать")),
+        (L("Space", "Пробел"), L("open preview", "раскрыть превью")),
+        ("⌘O", L("open file or link", "открыть файл или ссылку")),
+        ("⌘E", L("mark up image", "разметить картинку")),
+        ("⌫", L("remove from shelf", "убрать с полки")),
+        ("⌘F", L("search", "искать")),
+        ("⌘← ⌘→", L("between stacks", "между стопками")),
+        ("⌘⇧N", L("new stack", "новая стопка")),
+        ("Esc", L("close", "закрыть"))
     ]
 
     var body: some View {
