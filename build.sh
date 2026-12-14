@@ -33,7 +33,7 @@ IDENTITY="OpenWeight Dev"
 if security find-identity -v -p codesigning 2>/dev/null | grep -q "$IDENTITY"; then
   codesign --force --deep --sign "$IDENTITY" "$APP" >/dev/null 2>&1
 else
-  echo "нет личности «$IDENTITY» — подписываю на скорую руку"
+  echo "нет личности «${IDENTITY}» — подписываю на скорую руку"
   codesign --force --deep --sign - "$APP" >/dev/null 2>&1
 fi
 touch "$APP"
