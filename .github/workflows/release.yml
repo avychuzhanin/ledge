@@ -1,7 +1,7 @@
-# Every push to main → build Ledge.app → GitHub release build-N.
-# Every few hours the app checks the latest release and, if it's newer,
+# Every push to main → build Ledge.app and Ledge.exe → GitHub release build-N.
+# Every few hours the Mac app checks the latest release and, if it's newer,
 # lights a green dot in the menu bar.
-# Каждый пуш в main → сборка Ledge.app → релиз build-N на GitHub.
+# Каждый пуш в main → сборка Ledge.app и Ledge.exe → релиз build-N на GitHub.
 name: Release
 
 on:
@@ -19,14 +19,18 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
+    outputs:
+      build: ${{ steps.number.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Build
+        id: number
         run: |
           echo "BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           UNIVERSAL=1 ./build.sh
 
       - name: Pack
@@ -41,3 +45,26 @@ jobs:
             --title "Ledge 1.0.$BUILD" \
             --notes "$(git log -1 --format=%B)" \
             --latest
+
+  # Ledge.exe goes into the same build-N release, next to Ledge.zip.
+  # If the Windows build fails, the Mac release and its updates are unaffected.
+  # Ledge.exe кладётся в тот же релиз build-N. Windows-сборка не держит Mac-релиз.
+  windows:
+    needs: build
+    uses: ./.github/workflows/windows.yml
+    with:
+      version: 1.0.${{ needs.build.outputs.build }}
+
+  windows-release:
+    needs: [build, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ledge-win-x64
+
+      - name: Attach Ledge.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ needs.build.outputs.build }}
+        run: gh release upload "build-$BUILD" Ledge.exe --repo "$GITHUB_REPOSITORY" --clobber

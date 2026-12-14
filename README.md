@@ -1,6 +1,6 @@
 # Ledge
 
-A drag-and-drop shelf for macOS. Drag a file to the left edge of the screen and
+A drag-and-drop shelf for macOS and Windows. Drag a file to the left edge of the screen and
 a glass card slides out: drop anything onto it, then drag it out wherever you
 need it later. Like Yoink, only homemade and free.
 
@@ -115,9 +115,17 @@ on it right away.
 
 ## Install
 
+| System | Download |
+|---|---|
+| **macOS 15 or later** | [**Ledge.zip**](https://github.com/avychuzhanin/ledge/releases/latest/download/Ledge.zip) |
+| **Windows 10 and 11** | [**Ledge.exe**](https://github.com/avychuzhanin/ledge/releases/latest/download/Ledge.exe) |
+
 The latest build is always in
-[Releases](https://github.com/avychuzhanin/ledge/releases/latest): download
-`Ledge.zip`, unzip it and drag `Ledge.app` to Applications.
+[Releases](https://github.com/avychuzhanin/ledge/releases/latest).
+
+### macOS
+
+Download `Ledge.zip`, unzip it and drag `Ledge.app` to Applications.
 
 The build isn't signed with an Apple certificate, so on first launch macOS will
 say it can't verify the developer. Open System Settings → Privacy & Security
@@ -126,6 +134,19 @@ and click "Open Anyway". Or with one command:
 ```
 xattr -dr com.apple.quarantine /Applications/Ledge.app
 ```
+
+### Windows
+
+Download `Ledge.exe` and double-click it. There's nothing to install, and .NET
+isn't needed. If a blue "Windows protected your PC" window appears, click
+**More info** → **Run anyway**: the build isn't signed with a paid certificate,
+so this happens once. The shelf icon appears in the tray by the clock. Move the
+cursor to the left edge of the screen and the shelf slides out; **Ctrl+Alt+V**
+opens the clipboard history strip.
+
+The Windows version is a separate C# / WPF app with the same behaviour. Its
+interface is in Russian for now. Details, building and the differences from the
+Mac version are in [`Windows/README.md`](Windows/README.md).
 
 ## Updates
 
@@ -139,6 +160,10 @@ of the menu.
 
 Builds from GitHub are ad-hoc signed, so after every update macOS asks for
 permissions again (Screen Recording, Accessibility).
+
+The same `build-N` release also has `Ledge.exe`. The Windows version doesn't
+check for updates: download the new `Ledge.exe` and run it, and the new copy
+closes the old one.
 
 ## Language
 
@@ -235,7 +260,7 @@ its folder. Say no and ⌘⇧3 / ⌘⇧4 screenshots will stay on the desktop.
 
 ## По-русски
 
-Полка для перетаскивания на macOS. Тащишь файл к левому краю экрана — выезжает
+Полка для перетаскивания на macOS и Windows. Тащишь файл к левому краю экрана — выезжает
 стеклянная карточка, кидаешь туда что угодно, потом вытаскиваешь в нужное место.
 Аналог Yoink, только свой и бесплатный.
 
@@ -342,9 +367,17 @@ its folder. Say no and ⌘⇧3 / ⌘⇧4 screenshots will stay on the desktop.
 
 ### Установка
 
+| Система | Скачать |
+|---|---|
+| **macOS 15 и новее** | [**Ledge.zip**](https://github.com/avychuzhanin/ledge/releases/latest/download/Ledge.zip) |
+| **Windows 10 и 11** | [**Ledge.exe**](https://github.com/avychuzhanin/ledge/releases/latest/download/Ledge.exe) |
+
 Свежая сборка всегда лежит в
-[Releases](https://github.com/avychuzhanin/ledge/releases/latest): скачай
-`Ledge.zip`, распакуй и перетащи `Ledge.app` в «Программы».
+[Releases](https://github.com/avychuzhanin/ledge/releases/latest).
+
+#### macOS
+
+Скачай `Ledge.zip`, распакуй и перетащи `Ledge.app` в «Программы».
 
 Сборка не подписана сертификатом Apple, поэтому при первом запуске macOS
 скажет, что не может проверить разработчика. Открой «Системные настройки →
@@ -354,6 +387,18 @@ its folder. Say no and ⌘⇧3 / ⌘⇧4 screenshots will stay on the desktop.
 ```
 xattr -dr com.apple.quarantine /Applications/Ledge.app
 ```
+
+#### Windows
+
+Скачай `Ledge.exe` и запусти двойным щелчком. Ставить ничего не нужно, .NET
+тоже. Если появится синее окно «Система Windows защитила ваш компьютер» —
+нажми **Подробнее** → **Выполнить в любом случае** (так бывает со всеми
+программами без платной подписи, один раз). Значок полки появится в трее у
+часов. Подведи курсор к левому краю экрана — выедет полка; **Ctrl+Alt+V** —
+лента с историей буфера.
+
+Windows-версия — отдельная программа на C# / WPF с тем же поведением.
+Подробно, сборка и отличия от macOS — в [`Windows/README.md`](Windows/README.md).
 
 ### Обновления
 
@@ -366,6 +411,10 @@ xattr -dr com.apple.quarantine /Applications/Ledge.app
 
 Сборка с GitHub подписана «на скорую руку», поэтому после каждого обновления
 macOS заново спросит разрешения (запись экрана, универсальный доступ).
+
+В том же релизе `build-N` лежит и `Ledge.exe`. Windows-версия обновления сама
+не проверяет: скачай новый `Ledge.exe` и запусти — новая копия сама закроет
+старую.
 
 ### Язык
 
