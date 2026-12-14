@@ -1,0 +1,54 @@
+name: Windows
+
+on:
+  push:
+    paths:
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths:
+      - 'Windows/**'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Тесты
+        run: dotnet test Ledge.Tests/Ledge.Tests.csproj -c Release --nologo
+
+      - name: Сборка Ledge.exe
+        shell: pwsh
+        run: ./build.ps1 -SkipTests -Version ('${{ inputs.version }}'.TrimStart('v'))
+
+      # Запускаем на живой Windows: полка, лента, буфер, вторая копия, разметка.
+      - name: Проверка запуском
+        shell: powershell
+        run: .\tools\smoke.ps1 -Exe dist\Ledge.exe -Out "$env:RUNNER_TEMP\ledge-smoke"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ledge-win-x64
+          path: Windows/dist/Ledge.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ledge-win-screens
+          path: ${{ runner.temp }}/ledge-smoke/*.png
+          if-no-files-found: ignore

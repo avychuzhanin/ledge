@@ -1,0 +1,55 @@
+# Checks that Ledge.app builds and launches on branches and pull requests.
+# Releases are built by release.yml.
+# Проверка: Ledge.app собирается и запускается. Релизы собирает release.yml.
+name: macOS
+
+on:
+  push:
+    paths:
+      - 'Sources/**'
+      - 'Packaging/**'
+      - 'Package.swift'
+      - 'build.sh'
+      - '.github/workflows/macos.yml'
+  pull_request:
+    paths:
+      - 'Sources/**'
+      - 'Packaging/**'
+      - 'Package.swift'
+      - 'build.sh'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      # Жидкое стекло (macOS 26) собирается только свежим SDK — берём самый новый Xcode.
+      - name: Свежий Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          echo "Xcode: $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          swift --version
+
+      - name: Сборка Ledge.app
+        run: UNIVERSAL=1 ./build.sh
+
+      - name: Проверка запуском
+        run: |
+          lipo -archs Ledge.app/Contents/MacOS/Ledge
+          open Ledge.app
+          sleep 10
+          pgrep -x Ledge || { echo "::error::Ledge.app не запустился или упал"; exit 1; }
+          log show --last 1m --predicate 'subsystem == "dev.openweight.ledge"' --style compact | tail -40 || true
+          pkill -x Ledge || true
+
+      - name: Упаковка
+        run: ditto -c -k --keepParent Ledge.app Ledge-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ledge-macOS
+          path: Ledge-macOS.zip
+          if-no-files-found: error

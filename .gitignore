@@ -11,3 +11,10 @@ DerivedData/
 
 .DS_Store
 *.xcuserstate
+
+# Windows: сборка .NET
+Windows/**/bin/
+Windows/**/obj/
+Windows/dist/
+*.user
+.vs/
